@@ -23,7 +23,8 @@ ENV PATH="/app/.venv/bin:${PATH}" \
 # Disable download retries while upgrading APT for CVE-2026-109518.
 RUN apt-get update \
     && apt-get -o Acquire::Retries=0 install --yes --no-install-recommends --only-upgrade \
-        apt libapt-pkg6.0 libpcre2-8-0 perl-base libssl3 openssl \
+        apt libapt-pkg6.0 libpam-modules libpam-modules-bin libpam-runtime libpam0g \
+        libpcre2-8-0 libssl3 libzstd1 openssl perl-base \
     && rm -rf /var/lib/apt/lists/* \
     && python -m pip uninstall --yes pip
 
