@@ -131,7 +131,11 @@ class StripeCheckoutProvider:
         url = session.url if session.status == "open" else None
         if session.status == "open":
             parts = urlsplit(url or "")
-            if parts.scheme != "https" or parts.netloc != "checkout.stripe.com" or not parts.path.startswith("/c/pay/"):
+            if (
+                parts.scheme != "https"
+                or parts.netloc not in ("checkout.stripe.com", "checkout.stripe.com:443")
+                or parts.path not in (f"/c/pay/{session.id}", f"/g/pay/{session.id}")
+            ):
                 raise CheckoutProviderError()
         return CheckoutSession(session.id, url, session.status, cls._expiration(session.expires_at))
 
