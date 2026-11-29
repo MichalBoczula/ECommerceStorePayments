@@ -114,12 +114,19 @@ async def test_new_request_version_enables_card_and_blik_and_legacy_recovery_rem
 async def test_vat_version_sends_gross_total_once_to_stripe() -> None:
     provider, transport, request = make_provider()
     transport.payload["amount_total"] = 614754
-    await provider.create(replace(request, request_version=4, money=Money(614754, "PLN")))
+    checkout_url = "https://checkout.stripe.com/g/pay/cs_test_demo#fixture"
+    transport.payload["url"] = checkout_url
+    session = await provider.create(replace(request, request_version=4, money=Money(614754, "PLN")))
+    assert session.url == checkout_url
     body = parse_qs(str(transport.calls[0][3]))
     assert body["line_items[0][price_data][unit_amount]"] == ["614754"]
     assert body["payment_method_types[1]"] == ["blik"]
     assert "automatic_tax[enabled]" not in body
     assert not any("tax_rates" in field for field in body)
+
+    transport.payload["url"] = "https://checkout.stripe.com/g/pay/cs_test_other"
+    with pytest.raises(CheckoutProviderError):
+        await provider.create(replace(request, request_version=4, money=Money(614754, "PLN")))
 
 
 @pytest.mark.parametrize("state", ["open", "complete", "expired"])
